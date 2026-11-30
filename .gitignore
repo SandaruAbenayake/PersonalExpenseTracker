@@ -1,0 +1,23 @@
+
+# macOS
+.DS_Store
+
+# Xcode
+build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+*.xccheckout
+*.moved-aside
+*.hmap
+
+# Swift Package Manager
+.build/
+Packages/
+
+# Environment files
+.env
+.env.*
+
+# Temporary files
+*.tmp

@@ -33,7 +33,11 @@
 		16DF737E30BE020400AF838C /* Exceptions for "PersonalExpenseTracker" folder in "PersonalExpenseTracker" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				AppDelegate.swift,
 				Info.plist,
+				PersonalExpenseTracker.xcdatamodeld,
+				Resources/PersonalExpenseTracker.xcdatamodeld,
+				SceneDelegate.swift,
 			);
 			target = 16DF735230BE020200AF838C /* PersonalExpenseTracker */;
 		};
