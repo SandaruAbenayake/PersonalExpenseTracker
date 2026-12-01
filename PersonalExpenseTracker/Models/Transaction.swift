@@ -2,15 +2,19 @@
 //  Transaction.swift
 //  PersonalExpenseTracker
 //
-//  Created by Sandaru Abenayake on 2026-12-01.
-//
-
 
 import Foundation
 
-enum TransactionType: String {
+enum TransactionType: String, CaseIterable {
     case income
     case expense
+
+    var title: String {
+        switch self {
+        case .income: return "Income"
+        case .expense: return "Expense"
+        }
+    }
 }
 
 struct Transaction {
@@ -38,5 +42,3 @@ struct Transaction {
         self.type = type
     }
 }
-
-

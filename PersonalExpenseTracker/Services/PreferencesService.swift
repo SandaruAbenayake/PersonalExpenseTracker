@@ -2,10 +2,8 @@
 //  PreferencesService.swift
 //  PersonalExpenseTracker
 //
-//  Created by Sandaru Abenayake on 2026-12-01.
-//
 
-import Foundation
+import UIKit
 
 final class PreferencesService {
 
@@ -15,9 +13,18 @@ final class PreferencesService {
 
     private init() {}
 
+    var userName: String {
+        get {
+            defaults.string(forKey: "userName") ?? ""
+        }
+        set {
+            defaults.set(newValue, forKey: "userName")
+        }
+    }
+
     var currency: String {
         get {
-            defaults.string(forKey: "currency") ?? "LKR"
+            defaults.string(forKey: "currency") ?? AppConstants.defaultCurrency
         }
         set {
             defaults.set(newValue, forKey: "currency")
@@ -32,5 +39,15 @@ final class PreferencesService {
             defaults.set(newValue, forKey: "isDarkMode")
         }
     }
-}
 
+    func applyAppearance() {
+        for scene in UIApplication.shared.connectedScenes {
+            guard let windowScene = scene as? UIWindowScene else { continue }
+
+            for window in windowScene.windows {
+                window.overrideUserInterfaceStyle =
+                    isDarkMode ? .dark : .unspecified
+            }
+        }
+    }
+}

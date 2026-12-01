@@ -2,8 +2,6 @@
 //  SceneDelegate.swift
 //  PersonalExpenseTracker
 //
-//  Created by Sandaru Abenayake on 2026-12-01.
-//
 
 import UIKit
 
@@ -23,13 +21,12 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
         let window = UIWindow(windowScene: windowScene)
 
-        let mainTabBarController = MainTabBarController()
-
-        window.rootViewController = mainTabBarController
+        window.rootViewController = MainTabBarController()
+        window.overrideUserInterfaceStyle =
+            PreferencesService.shared.isDarkMode ? .dark : .unspecified
 
         self.window = window
 
         window.makeKeyAndVisible()
     }
 }
-

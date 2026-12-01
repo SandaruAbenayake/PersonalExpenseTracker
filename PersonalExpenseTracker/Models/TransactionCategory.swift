@@ -2,11 +2,8 @@
 //  TransactionCategory.swift
 //  PersonalExpenseTracker
 //
-//  Created by Sandaru Abenayake on 2026-12-01.
-//
 
-
-import Foundation
+import UIKit
 
 enum TransactionCategory: String, CaseIterable {
 
@@ -27,6 +24,15 @@ enum TransactionCategory: String, CaseIterable {
     case education = "Education"
     case otherExpense = "Other Expense"
 
+    var type: TransactionType {
+        switch self {
+        case .salary, .business, .investment, .freelance, .otherIncome:
+            return .income
+        default:
+            return .expense
+        }
+    }
+
     var icon: String {
         switch self {
         case .salary: return "banknote"
@@ -44,5 +50,32 @@ enum TransactionCategory: String, CaseIterable {
         case .education: return "book"
         case .otherExpense: return "ellipsis.circle"
         }
+    }
+
+    var color: UIColor {
+        switch self {
+        case .salary: return .systemGreen
+        case .business: return .systemBrown
+        case .investment: return .systemMint
+        case .freelance: return .systemTeal
+        case .otherIncome: return .systemIndigo
+
+        case .food: return .systemOrange
+        case .transport: return .systemBlue
+        case .shopping: return .systemPurple
+        case .bills: return .systemRed
+        case .health: return .systemPink
+        case .entertainment: return .systemYellow
+        case .education: return .systemCyan
+        case .otherExpense: return .systemGray
+        }
+    }
+
+    static func categories(for type: TransactionType) -> [TransactionCategory] {
+        allCases.filter { $0.type == type }
+    }
+
+    static func defaultCategory(for type: TransactionType) -> TransactionCategory {
+        type == .income ? .salary : .food
     }
 }

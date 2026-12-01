@@ -2,8 +2,6 @@
 //  DashboardViewModel.swift
 //  PersonalExpenseTracker
 //
-//  Created by Sandaru Abenayake on 2026-12-01.
-//
 
 import Foundation
 
@@ -27,6 +25,20 @@ final class DashboardViewModel {
         Array(transactionViewModel.transactions.prefix(5))
     }
 
+    var greeting: String {
+        let hour = Calendar.current.component(.hour, from: Date())
+
+        let base: String
+        switch hour {
+        case 5..<12: base = "Good Morning"
+        case 12..<17: base = "Good Afternoon"
+        default: base = "Good Evening"
+        }
+
+        let name = PreferencesService.shared.userName
+        return name.isEmpty ? "\(base) 👋" : "\(base), \(name) 👋"
+    }
+
     var onDataUpdated: (() -> Void)? {
         didSet {
             transactionViewModel.onDataUpdated = { [weak self] in
@@ -39,4 +51,3 @@ final class DashboardViewModel {
         transactionViewModel.loadTransactions()
     }
 }
-

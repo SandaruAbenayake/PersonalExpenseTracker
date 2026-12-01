@@ -5,7 +5,6 @@
 //  Created by Sandaru Abenayake on 2026-12-01.
 //
 
-
 import UIKit
 
 class MainTabBarController: UITabBarController {
@@ -20,8 +19,15 @@ class MainTabBarController: UITabBarController {
     private func setupTabs() {
 
         // 1. Dashboard
+        let dashboardVC = DashboardViewController()
+
+        // "See All" button jumps to the Transactions tab
+        dashboardVC.onSeeAllTapped = { [weak self] in
+            self?.selectedIndex = 1
+        }
+
         let dashboard = UINavigationController(
-            rootViewController: DashboardViewController()
+            rootViewController: dashboardVC
         )
 
         dashboard.tabBarItem = UITabBarItem(
@@ -35,16 +41,20 @@ class MainTabBarController: UITabBarController {
             rootViewController: TransactionListViewController()
         )
 
+        transactions.navigationBar.prefersLargeTitles = true
+
         transactions.tabBarItem = UITabBarItem(
             title: "Transactions",
-            image: UIImage(systemName: "list.bullet"),
-            selectedImage: UIImage(systemName: "list.bullet")
+            image: UIImage(systemName: "list.bullet.rectangle"),
+            selectedImage: UIImage(systemName: "list.bullet.rectangle.fill")
         )
 
         // 3. Analytics
         let analytics = UINavigationController(
             rootViewController: AnalyticsViewController()
         )
+
+        analytics.navigationBar.prefersLargeTitles = true
 
         analytics.tabBarItem = UITabBarItem(
             title: "Analytics",
@@ -56,6 +66,8 @@ class MainTabBarController: UITabBarController {
         let settings = UINavigationController(
             rootViewController: SettingsViewController()
         )
+
+        settings.navigationBar.prefersLargeTitles = true
 
         settings.tabBarItem = UITabBarItem(
             title: "Settings",
@@ -74,7 +86,7 @@ class MainTabBarController: UITabBarController {
         selectedIndex = 0
 
         // Tab Bar Appearance
-        tabBar.tintColor = .systemBlue
+        tabBar.tintColor = AppConstants.primaryColor
         tabBar.backgroundColor = .systemBackground
     }
 }

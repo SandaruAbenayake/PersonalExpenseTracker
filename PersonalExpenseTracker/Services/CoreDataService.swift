@@ -2,11 +2,19 @@
 //  CoreDataService.swift
 //  PersonalExpenseTracker
 //
-//  Created by Sandaru Abenayake on 2026-12-01.
-//
 
 import Foundation
 import CoreData
+
+enum CoreDataError: LocalizedError {
+    case notFound
+
+    var errorDescription: String? {
+        switch self {
+        case .notFound: return "The transaction could not be found."
+        }
+    }
+}
 
 final class CoreDataService {
 
@@ -99,6 +107,34 @@ final class CoreDataService {
         }
     }
 
+    // MARK: - Update Transaction
+
+    func updateTransaction(_ transaction: Transaction) throws {
+
+        let request = NSFetchRequest<TransactionEntity>(
+            entityName: "TransactionEntity"
+        )
+
+        request.predicate = NSPredicate(
+            format: "id == %@",
+            transaction.id as CVarArg
+        )
+
+        request.fetchLimit = 1
+
+        guard let entity = try context.fetch(request).first else {
+            throw CoreDataError.notFound
+        }
+
+        entity.title = transaction.title
+        entity.amount = transaction.amount
+        entity.category = transaction.category.rawValue
+        entity.date = transaction.date
+        entity.type = transaction.type.rawValue
+
+        try context.save()
+    }
+
     // MARK: - Delete Transaction
 
     func deleteTransaction(id: UUID) throws {
@@ -114,6 +150,10 @@ final class CoreDataService {
 
         let results = try context.fetch(request)
 
+        guard !results.isEmpty else {
+            throw CoreDataError.notFound
+        }
+
         for entity in results {
             context.delete(entity)
         }
@@ -121,30 +161,18 @@ final class CoreDataService {
         try context.save()
     }
 
-    // MARK: - Update Transaction
+    // MARK: - Delete All
 
-    func updateTransaction(_ transaction: Transaction) throws {
+    func deleteAllTransactions() throws {
 
         let request = NSFetchRequest<TransactionEntity>(
             entityName: "TransactionEntity"
         )
 
-        request.predicate = NSPredicate(
-            format: "id == %@",
-            transaction.id as CVarArg
-        )
-
-        guard let entity = try context.fetch(request).first else {
-            return
+        for entity in try context.fetch(request) {
+            context.delete(entity)
         }
-
-        entity.title = transaction.title
-        entity.amount = transaction.amount
-        entity.category = transaction.category.rawValue
-        entity.date = transaction.date
-        entity.type = transaction.type.rawValue
 
         try context.save()
     }
 }
-

@@ -2,10 +2,22 @@
 //  TransactionViewModel.swift
 //  PersonalExpenseTracker
 //
-//  Created by Sandaru Abenayake on 2026-12-01.
-//
 
 import Foundation
+
+enum TransactionFilter: Int, CaseIterable {
+    case all
+    case income
+    case expense
+
+    var title: String {
+        switch self {
+        case .all: return "All"
+        case .income: return "Income"
+        case .expense: return "Expenses"
+        }
+    }
+}
 
 final class TransactionViewModel {
 
@@ -14,6 +26,7 @@ final class TransactionViewModel {
     private(set) var transactions: [Transaction] = []
 
     var onDataUpdated: (() -> Void)?
+    var onError: ((String) -> Void)?
 
     // MARK: - Load Transactions
 
@@ -24,46 +37,82 @@ final class TransactionViewModel {
             onDataUpdated?()
 
         } catch {
-            print("Fetch error: \(error.localizedDescription)")
+            report(error, action: "Fetch")
         }
     }
 
     // MARK: - Add Transaction
 
-    func addTransaction(_ transaction: Transaction) {
+    @discardableResult
+    func addTransaction(_ transaction: Transaction) -> Bool {
 
         do {
             try service.addTransaction(transaction)
             loadTransactions()
+            return true
 
         } catch {
-            print("Add error: \(error.localizedDescription)")
+            report(error, action: "Add")
+            return false
         }
     }
 
     // MARK: - Update Transaction
 
-    func updateTransaction(_ transaction: Transaction) {
+    @discardableResult
+    func updateTransaction(_ transaction: Transaction) -> Bool {
 
         do {
             try service.updateTransaction(transaction)
             loadTransactions()
+            return true
 
         } catch {
-            print("Update error: \(error.localizedDescription)")
+            report(error, action: "Update")
+            return false
         }
     }
 
     // MARK: - Delete Transaction
 
-    func deleteTransaction(id: UUID) {
+    @discardableResult
+    func deleteTransaction(id: UUID) -> Bool {
 
         do {
             try service.deleteTransaction(id: id)
             loadTransactions()
+            return true
 
         } catch {
-            print("Delete error: \(error.localizedDescription)")
+            report(error, action: "Delete")
+            return false
+        }
+    }
+
+    // MARK: - Search & Filter
+
+    func filtered(
+        by filter: TransactionFilter,
+        searchText: String
+    ) -> [Transaction] {
+
+        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+
+        return transactions.filter { transaction in
+
+            switch filter {
+            case .income where transaction.type != .income:
+                return false
+            case .expense where transaction.type != .expense:
+                return false
+            default:
+                break
+            }
+
+            guard !query.isEmpty else { return true }
+
+            return transaction.title.localizedCaseInsensitiveContains(query)
+                || transaction.category.rawValue.localizedCaseInsensitiveContains(query)
         }
     }
 
@@ -84,5 +133,11 @@ final class TransactionViewModel {
     var totalBalance: Double {
         totalIncome - totalExpenses
     }
-}
 
+    // MARK: - Errors
+
+    private func report(_ error: Error, action: String) {
+        print("\(action) error: \(error.localizedDescription)")
+        onError?(error.localizedDescription)
+    }
+}

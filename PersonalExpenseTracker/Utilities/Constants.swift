@@ -2,8 +2,6 @@
 //  Constants.swift
 //  PersonalExpenseTracker
 //
-//  Created by Sandaru Abenayake on 2026-12-01.
-//
 
 import UIKit
 
@@ -13,10 +11,11 @@ enum AppConstants {
 
     static let defaultCurrency = "LKR"
 
-    static let primaryColor = UIColor.systemBlue
+    static let supportedCurrencies = ["LKR", "USD", "EUR", "GBP", "INR", "JPY"]
+
+    static let primaryColor = UIColor(red: 0.12, green: 0.38, blue: 0.31, alpha: 1)
 
     static let cornerRadius: CGFloat = 16
 
     static let screenPadding: CGFloat = 20
 }
-
